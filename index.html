@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chai Culture — 3D Interactive Chai Experience</title>
+  <meta name="description" content="Chai Culture — Every Cup Has a Story. Scroll to explore our 3D kulhad chai experience, build your custom cup, and view our menu.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.170.0/build/three.module.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <!-- Fixed 3D WebGL Stage -->
+  <canvas id="chai-canvas" aria-hidden="true"></canvas>
+
+  <!-- Minimal Editorial Header -->
+  <header class="site-header" id="site-header">
+    <div class="container header-inner">
+      <a class="brand-logo" href="#home">Chai Culture</a>
+
+      <nav class="site-nav" aria-label="Primary">
+        <ul class="nav-links">
+          <li><a href="#builder">Build a Chai</a></li>
+          <li><a href="#menu">Menu</a></li>
+          <li><a href="#hours">Hours</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="tray-btn" id="open-tray-btn" aria-controls="order-tray-dialog" aria-expanded="false">
+          Order <span class="tray-count" id="tray-count">0</span>
+        </button>
+        <button type="button" class="menu-toggle" id="drawer-open" aria-label="Open menu" aria-controls="mobile-drawer" aria-expanded="false">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M3 7h18M3 12h18M3 17h18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Drawer -->
+  <dialog class="drawer" id="mobile-drawer" aria-label="Mobile navigation">
+    <div class="drawer-sheet">
+      <div class="drawer-head">
+        <span class="brand-logo">Chai Culture</span>
+        <button type="button" class="drawer-close" id="drawer-close" aria-label="Close menu" autofocus>&times;</button>
+      </div>
+      <ul class="drawer-links">
+        <li><a href="#home">Home</a></li>
+        <li><a href="#builder">Build a Chai</a></li>
+        <li><a href="#menu">Menu</a></li>
+        <li><a href="#hours">Hours</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+      <p class="drawer-tagline">Every Cup Has a Story.</p>
+    </div>
+  </dialog>
+
+  <main id="main-content">
+    <!-- Section 0: Hero (Cream #FFF8EC) -->
+    <section class="band band-cream hero" id="home" data-scene="hero">
+      <div class="container hero-layout">
+        <div class="hero-copy">
+          <p class="eyebrow">Every Cup Has a Story</p>
+          <h1>Life Happens,<br>Chai <em>Helps.</em></h1>
+          <p class="hero-lead">
+            Chai poured in clay. Built the way you like it, one ingredient at a time.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-dark" href="#builder">Build your chai</a>
+            <a class="btn btn-outline" href="#menu">See the menu</a>
+          </div>
+          <p class="scroll-cue">Scroll &darr;</p>
+        </div>
+        <div class="stage-spacer" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <!-- Section 1: Interactive 3D Chai Builder (Dark Green #344B37) -->
+    <section class="band band-green builder-section" id="builder" data-scene="builder">
+      <div class="container">
+        <div class="builder-header">
+          <p class="eyebrow eyebrow-gold">01 &middot; Build Your Chai</p>
+          <h2>Pick what goes <em>in.</em></h2>
+          <p class="section-sub">
+            Tap an ingredient. It drops into the 3D kulhad and the chai shifts colour. Illustrative sample prices.
+          </p>
+        </div>
+
+        <div class="builder-grid">
+          <!-- Left: Ingredient Pills -->
+          <div class="ingredients-grid" id="ingredients-grid">
+            <button type="button" class="ing-pill" data-ing="elaichi">
+              <span class="ing-dot" style="--dot-color: #7BAE5E;"></span>
+              <span class="ing-text">
+                <strong>Elaichi</strong>
+                <small>Green cardamom</small>
+              </span>
+              <span class="ing-price">+₹5</span>
+            </button>
+
+            <button type="button" class="ing-pill" data-ing="adrak">
+              <span class="ing-dot" style="--dot-color: #E3B34C;"></span>
+              <span class="ing-text">
+                <strong>Adrak</strong>
+                <small>Fresh ginger</small>
+              </span>
+              <span class="ing-price">+₹5</span>
+            </button>
+
+            <button type="button" class="ing-pill" data-ing="tulsi">
+              <span class="ing-dot" style="--dot-color: #4D8B55;"></span>
+              <span class="ing-text">
+                <strong>Tulsi</strong>
+                <small>Holy basil</small>
+              </span>
+              <span class="ing-price">+₹5</span>
+            </button>
+
+            <button type="button" class="ing-pill" data-ing="kesar">
+              <span class="ing-dot" style="--dot-color: #D96B27;"></span>
+              <span class="ing-text">
+                <strong>Kesar</strong>
+                <small>Saffron threads</small>
+              </span>
+              <span class="ing-price">+₹20</span>
+            </button>
+
+            <button type="button" class="ing-pill" data-ing="masala">
+              <span class="ing-dot" style="--dot-color: #8C4A27;"></span>
+              <span class="ing-text">
+                <strong>Chai Masala</strong>
+                <small>House spice mix</small>
+              </span>
+              <span class="ing-price">+₹5</span>
+            </button>
+
+            <button type="button" class="ing-pill" data-ing="sugar">
+              <span class="ing-dot" style="--dot-color: #FFF8EC;"></span>
+              <span class="ing-text">
+                <strong>Sugar Cube</strong>
+                <small>Sweeten it up</small>
+              </span>
+              <span class="ing-price">+₹0</span>
+            </button>
+
+            <button type="button" class="ing-pill" data-ing="milk">
+              <span class="ing-dot" style="--dot-color: #F5E6D3;"></span>
+              <span class="ing-text">
+                <strong>Extra Milk</strong>
+                <small>Creamy splash</small>
+              </span>
+              <span class="ing-price">+₹5</span>
+            </button>
+
+            <button type="button" class="ing-pill" data-ing="biscuit">
+              <span class="ing-dot" style="--dot-color: #C49A5A;"></span>
+              <span class="ing-text">
+                <strong>Biscuit</strong>
+                <small>For dunking</small>
+              </span>
+              <span class="ing-price">+₹10</span>
+            </button>
+          </div>
+
+          <!-- Center: Space for the 3D Kulhad -->
+          <div class="stage-spacer builder-spacer" aria-hidden="true"></div>
+
+          <!-- Right: Live Chai Receipt -->
+          <aside class="chai-receipt" aria-label="Your custom chai summary">
+            <div class="receipt-head">
+              <h3>Your chai</h3>
+              <span class="sample-badge">Sample prices</span>
+            </div>
+            <ul class="receipt-list" id="receipt-list">
+              <li>
+                <span>Kulhad chai (base)</span>
+                <span>₹25</span>
+              </li>
+            </ul>
+            <div class="receipt-total">
+              <span>TOTAL</span>
+              <strong id="receipt-total">₹25</strong>
+            </div>
+            <div class="receipt-actions">
+              <button type="button" class="btn btn-gold btn-full" id="add-built-chai-btn">Add to Order</button>
+              <button type="button" class="btn-ghost" id="reset-chai-btn">Start over</button>
+            </div>
+            <p class="receipt-status" id="receipt-status" role="status" aria-live="polite"></p>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: The Menu (Cream #FFF8EC, cup on left) -->
+    <section class="band band-cream menu-section" id="menu" data-scene="menu">
+      <div class="container menu-layout">
+        <div class="stage-spacer" aria-hidden="true"></div>
+
+        <div class="menu-content">
+          <p class="eyebrow">02 &middot; The Menu</p>
+          <h2>Brews &amp; bites we <em>never</em> mess up.</h2>
+          <p class="section-sub-dark">
+            Freshly brewed Indian chai and classic tea-time snacks. All prices are editable sample prices.
+          </p>
+
+          <div class="menu-list" id="menu-list">
+            <div class="menu-row" data-id="classic-masala-chai">
+              <div class="menu-row-info">
+                <h3>Classic Masala Chai</h3>
+                <p>Assam leaves simmered with crushed cardamom, cinnamon, cloves &amp; milk.</p>
+              </div>
+              <div class="menu-row-action">
+                <span class="menu-price">₹30</span>
+                <button type="button" class="add-chip" data-id="classic-masala-chai">+ Add</button>
+              </div>
+            </div>
+
+            <div class="menu-row" data-id="ginger-chai">
+              <div class="menu-row-info">
+                <h3>Ginger Chai</h3>
+                <p>Hand-pounded fresh ginger root steeped for a warming kick.</p>
+              </div>
+              <div class="menu-row-action">
+                <span class="menu-price">₹25</span>
+                <button type="button" class="add-chip" data-id="ginger-chai">+ Add</button>
+              </div>
+            </div>
+
+            <div class="menu-row" data-id="elaichi-chai">
+              <div class="menu-row-info">
+                <h3>Elaichi Chai</h3>
+                <p>Floral green cardamom infused into smooth, velvety milk tea.</p>
+              </div>
+              <div class="menu-row-action">
+                <span class="menu-price">₹30</span>
+                <button type="button" class="add-chip" data-id="elaichi-chai">+ Add</button>
+              </div>
+            </div>
+
+            <div class="menu-row" data-id="kulhad-chai">
+              <div class="menu-row-info">
+                <h3>Kulhad Chai</h3>
+                <p>Piping hot house chai poured into an earthy terracotta kulhad.</p>
+              </div>
+              <div class="menu-row-action">
+                <span class="menu-price">₹40</span>
+                <button type="button" class="add-chip" data-id="kulhad-chai">+ Add</button>
+              </div>
+            </div>
+
+            <div class="menu-row" data-id="saffron-chai">
+              <div class="menu-row-info">
+                <h3>Saffron Chai</h3>
+                <p>Rich milk chai steeped with Kashmiri saffron strands &amp; pistachios.</p>
+              </div>
+              <div class="menu-row-action">
+                <span class="menu-price">₹60</span>
+                <button type="button" class="add-chip" data-id="saffron-chai">+ Add</button>
+              </div>
+            </div>
+
+            <div class="menu-row" data-id="iced-lemon-tea">
+              <div class="menu-row-info">
+                <h3>Iced Lemon Tea</h3>
+                <p>Crisp black tea over ice with fresh lemon &amp; garden mint.</p>
+              </div>
+              <div class="menu-row-action">
+                <span class="menu-price">₹50</span>
+                <button type="button" class="add-chip" data-id="iced-lemon-tea">+ Add</button>
+              </div>
+            </div>
+
+            <div class="menu-divider">Snacks</div>
+
+            <div class="menu-row" data-id="samosa">
+              <div class="menu-row-info">
+                <h3>Samosa</h3>
+                <p>Crispy golden pastry with spiced potato &amp; green chutney.</p>
+              </div>
+              <div class="menu-row-action">
+                <span class="menu-price">₹20</span>
+                <button type="button" class="add-chip" data-id="samosa">+ Add</button>
+              </div>
+            </div>
+
+            <div class="menu-row" data-id="veg-sandwich">
+              <div class="menu-row-info">
+                <h3>Veg Sandwich</h3>
+                <p>Toasted garden vegetables with mint chutney and butter.</p>
+              </div>
+              <div class="menu-row-action">
+                <span class="menu-price">₹55</span>
+                <button type="button" class="add-chip" data-id="veg-sandwich">+ Add</button>
+              </div>
+            </div>
+
+            <div class="menu-row" data-id="cookies">
+              <div class="menu-row-info">
+                <h3>Cookies</h3>
+                <p>Small-batch butter &amp; cardamom biscuits made for dipping.</p>
+              </div>
+              <div class="menu-row-action">
+                <span class="menu-price">₹30</span>
+                <button type="button" class="add-chip" data-id="cookies">+ Add</button>
+              </div>
+            </div>
+
+            <div class="menu-row" data-id="bun-maska">
+              <div class="menu-row-info">
+                <h3>Bun Maska</h3>
+                <p>Soft sweet bun generously slathered with whipped white butter.</p>
+              </div>
+              <div class="menu-row-action">
+                <span class="menu-price">₹35</span>
+                <button type="button" class="add-chip" data-id="bun-maska">+ Add</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Hours & Story (Soft Gold #C49A5A) -->
+    <section class="band band-gold hours-section" id="hours" data-scene="hours">
+      <div class="container hours-layout">
+        <div class="hours-content">
+          <p class="eyebrow eyebrow-dark">03 &middot; Our Story &amp; Hours</p>
+          <h2>We’re here. <em>A lot.</em></h2>
+          <p class="story-blurb">
+            Chai Culture brings the soul of India’s neighbourhood tapri and classic tea rooms together — freshly brewed leaves, whole spices, and a warm table for students, professionals, and families.
+          </p>
+
+          <dl class="hours-table">
+            <div>
+              <dt>Shop Address</dt>
+              <dd>Katwa, West Bengal</dd>
+            </div>
+            <div>
+              <dt>Opening Hours</dt>
+              <dd>[ADD REAL HOURS]</dd>
+            </div>
+            <div>
+              <dt>Phone</dt>
+              <dd>[ADD PHONE NUMBER]</dd>
+            </div>
+            <div>
+              <dt>WhatsApp</dt>
+              <dd>[ADD WHATSAPP NUMBER]</dd>
+            </div>
+          </dl>
+        </div>
+        <div class="stage-spacer" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <!-- Section 4: Contact & Footer (Deep Chai Brown #4A2C22) -->
+    <section class="band band-brown contact-section" id="contact" data-scene="contact">
+      <div class="container contact-layout">
+        <div class="contact-content">
+          <p class="eyebrow eyebrow-gold">04 &middot; Contact</p>
+          <h2>Come say <em>hello.</em></h2>
+
+          <div class="contact-cols">
+            <div>
+              <span class="c-label">Where</span>
+              <p>Katwa, West Bengal</p>
+            </div>
+            <div>
+              <span class="c-label">Call or WhatsApp</span>
+              <p>[ADD PHONE NUMBER]<br>
+                <a class="c-link" id="contact-wa-link" href="#" target="_blank" rel="noopener noreferrer">
+                  Message on WhatsApp ([ADD WHATSAPP NUMBER])
+                </a>
+              </p>
+            </div>
+            <div>
+              <span class="c-label">LinkedIn</span>
+              <p><a class="c-link" href="#contact">[ADD LINKEDIN URL]</a></p>
+            </div>
+          </div>
+
+          <form class="mini-form" id="contact-form" novalidate>
+            <h3>Send a quick note <small>(Demo validation)</small></h3>
+            <div class="mini-form-row">
+              <div class="field">
+                <label for="c-name">Name *</label>
+                <input type="text" id="c-name" name="name" required minlength="2" autocomplete="name" placeholder="Your name">
+              </div>
+              <div class="field">
+                <label for="c-email">Email *</label>
+                <input type="email" id="c-email" name="email" required autocomplete="email" placeholder="you@example.com">
+              </div>
+            </div>
+            <div class="field">
+              <label for="c-msg">Message *</label>
+              <textarea id="c-msg" name="message" rows="3" required minlength="10" placeholder="Ask about group orders, catering, or hours..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-gold">Send Message</button>
+            <p class="form-status" id="form-status" role="status" aria-live="polite"></p>
+          </form>
+
+          <footer class="mini-footer">
+            <p class="footer-quote">You ask, we brew. Every cup has a story.</p>
+            <p class="footer-copy">&copy; 2026 Chai Culture. All rights reserved. Sample prices &amp; demo order tray.</p>
+          </footer>
+        </div>
+        <div class="stage-spacer" aria-hidden="true"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Order Tray Modal -->
+  <dialog class="tray-dialog" id="order-tray-dialog" aria-labelledby="tray-title">
+    <div class="tray-panel">
+      <div class="tray-head">
+        <h2 id="tray-title">Order Tray</h2>
+        <button type="button" class="drawer-close" id="close-tray-btn" aria-label="Close order tray" autofocus>&times;</button>
+      </div>
+      <div class="tray-body">
+        <p class="tray-empty" id="tray-empty">Your tray is empty. Build a 3D chai or add items from the menu.</p>
+        <ul class="tray-items" id="tray-items"></ul>
+      </div>
+      <div class="tray-foot">
+        <div class="tray-total">
+          <span>Illustrative Total</span>
+          <strong id="tray-total">₹0</strong>
+        </div>
+        <a class="btn btn-dark btn-full" id="tray-wa-btn" href="#" target="_blank" rel="noopener noreferrer">
+          Send Order via WhatsApp
+        </a>
+        <button type="button" class="btn btn-outline btn-full" id="clear-tray-btn">Clear Tray</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script type="module" src="script.js"></script>
+</body>
+</html>
